@@ -66,17 +66,43 @@ async function setJobStatus(state, jobId, nextStatus) {
   await loadState();
 }
 
+let currentFilter = "pending";
+
+async function approveAll(state) {
+  const pending = state.jobs.filter((job) => job.status === "pending");
+  if (!pending.length) return;
+  if (!window.confirm(`Approve all ${pending.length} pending jobs for the local Playwright runner?`)) return;
+
+  pending.forEach((job) => { job.status = "approved"; });
+  state.updated_at = new Date().toISOString();
+
+  const { gistId } = getSettings();
+  status.textContent = "Approving all jobs…";
+  await githubRequest("PATCH", `https://api.github.com/gists/${gistId}`, {
+    files: { [filename]: { content: JSON.stringify(state, null, 2) } },
+  });
+  currentFilter = "approved";
+  await loadState();
+}
+
 function render(state) {
   const pending = state.jobs.filter((job) => job.status === "pending");
   pendingCount.textContent = `${pending.length} pending`;
 
-  if (!pending.length) {
-    jobsContainer.innerHTML = '<p class="empty">No jobs waiting for review.</p>';
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.filter === currentFilter);
+  });
+
+  const visible = state.jobs
+    .filter((job) => job.status === currentFilter)
+    .sort((a, b) => b.score - a.score);
+
+  if (!visible.length) {
+    jobsContainer.innerHTML = `<p class="empty">No ${currentFilter} jobs.</p>`;
     return;
   }
 
-  jobsContainer.innerHTML = pending
-    .sort((a, b) => b.score - a.score)
+  jobsContainer.innerHTML = visible
     .map((job) => `
       <article class="job" data-id="${escapeHtml(job.id)}">
         <h2>${escapeHtml(job.title)}</h2>
@@ -84,8 +110,7 @@ function render(state) {
         <p class="reason">${escapeHtml(job.reasoning)}</p>
         <div class="actions">
           <button class="open" data-action="open" type="button">Open</button>
-          <button class="approve" data-action="approved" type="button">Approve</button>
-          <button class="skip" data-action="skipped" type="button">Skip</button>
+          ${job.status === "pending" ? '<button class="approve" data-action="approved" type="button">Approve</button><button class="skip" data-action="skipped" type="button">Skip</button>' : ""}
         </div>
       </article>
     `).join("");
@@ -131,6 +156,31 @@ document.querySelector("#saveSettings").addEventListener("click", () => {
   localStorage.setItem("jobCopilotGistToken", gistTokenInput.value.trim());
   settings.classList.add("hidden");
   loadState().catch((error) => status.textContent = error.message);
+});
+document.querySelector("#approveAllButton").addEventListener("click", () => approveAll(getState()).catch((error) => status.textContent = error.message));
+document.querySelector("#applyAllButton").addEventListener("click", async () => {
+  try {
+    const { gistId } = getSettings();
+    if (!gistId) throw new Error("Configure the Gist first.");
+    const gist = await githubRequest("GET", `https://api.github.com/gists/${gistId}`);
+    const file = gist.files?.[filename];
+    if (!file) throw new Error("Gist state was not found.");
+    let text = file.content;
+    if (text == null) {
+      const response = await fetch(file.raw_url);
+      text = await response.text();
+    }
+    await approveAll(JSON.parse(text));
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    currentFilter = tab.dataset.filter;
+    loadState().catch((error) => status.textContent = error.message);
+  });
 });
 
 loadState().catch((error) => status.textContent = error.message);

@@ -25,8 +25,17 @@
 
     <section class="summary">
       <strong id="pendingCount">0 pending</strong>
-      <button id="refreshButton" type="button">Refresh</button>
+      <div class="summary-actions">
+        <button id="refreshButton" type="button">Refresh</button>
+        <button id="applyAllButton" class="apply-all" type="button">Apply all</button>
+      </div>
     </section>
+
+    <nav class="tabs" aria-label="Job status">
+      <button class="tab active" data-filter="pending" type="button">Pending</button>
+      <button class="tab" data-filter="approved" type="button">Approved</button>
+      <button class="tab" data-filter="applied" type="button">Applied</button>
+    </nav>
 
     <div id="status" role="status"></div>
     <div id="jobs"></div>

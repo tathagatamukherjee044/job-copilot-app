@@ -13,6 +13,11 @@ input { width: 100%; min-height: 44px; margin-top: 6px; border: 1px solid #3b465
 .hint { color: #aab4c7; font-size: 13px; }
 .summary { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
 #refreshButton { background: #263044; color: white; }
+.summary-actions { display: flex; gap: 8px; }
+.apply-all { background: #2563eb; color: white; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.tab { background: #263044; color: #cbd5e1; }
+.tab.active { background: #2563eb; color: white; }
 #status { min-height: 24px; color: #fbbf24; }
 .job { margin: 10px 0; padding: 14px; border: 1px solid #293348; border-radius: 14px; background: #111827; }
 .job h2 { font-size: 18px; }
