@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Job Copilot</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Job Copilot</h1>
+    <button id="settingsButton" class="icon-button" type="button" aria-label="Settings">⚙</button>
+  </header>
+
+  <main>
+    <section id="settings" class="panel hidden">
+      <h2>Private Gist settings</h2>
+      <label>Gist ID<input id="gistId" inputmode="text" autocomplete="off"></label>
+      <label>GitHub token<input id="gistToken" type="password" autocomplete="off"></label>
+      <p class="hint">The token stays in this phone's browser storage. Use a fine-grained token with gist access only.</p>
+      <button id="saveSettings" type="button">Save & refresh</button>
+    </section>
+
+    <section class="summary">
+      <strong id="pendingCount">0 pending</strong>
+      <button id="refreshButton" type="button">Refresh</button>
+    </section>
+
+    <div id="status" role="status"></div>
+    <div id="jobs"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
